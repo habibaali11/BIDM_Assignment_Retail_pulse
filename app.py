@@ -21,12 +21,12 @@ def load_data(path: str) -> pd.DataFrame:
 
 st.markdown("""
 <style>
-  .stApp {background: linear-gradient(145deg, #f7f9fc 0%, #eef3fa 100%);}
-  [data-testid="stMetric"] {background:#fff; border:1px solid #e3eaf4; padding:16px 18px; border-radius:14px; box-shadow:0 3px 14px #14213d0a;}
-  [data-testid="stSidebar"] {background:#101b35;}
-  [data-testid="stSidebar"] * {color:#f1f5ff;}
-  h1, h2, h3 {color:#15264b;}
-  .insight {background:#e8f3ff;border-left:5px solid #2673d9;padding:15px 18px;border-radius:8px;color:#17345b;}
+  .stApp {background: linear-gradient(145deg, #fff8fc 0%, #f4edff 100%);}
+  [data-testid="stMetric"] {background:#fff; border:1px solid #eddaf7; padding:16px 18px; border-radius:14px; box-shadow:0 3px 14px #54246d12;}
+  [data-testid="stSidebar"] {background:linear-gradient(180deg,#48205f 0%,#792d78 100%);}
+  [data-testid="stSidebar"] * {color:#fff7ff;}
+  h1, h2, h3 {color:#48205f;}
+  .insight {background:#f8eafa;border-left:5px solid #d946a6;padding:15px 18px;border-radius:8px;color:#48205f;}
 </style>
 """, unsafe_allow_html=True)
 
@@ -88,7 +88,7 @@ c4.metric("Items sold", f"{items:,.0f}", help="Total positive item quantities")
 st.subheader("Sales over time")
 trend = filtered.groupby("Month", as_index=False).agg(Revenue=("Revenue", "sum"), Orders=("Invoice", "nunique"))
 fig = px.line(trend, x="Month", y="Revenue", markers=True, template="plotly_white", labels={"Month":"Month", "Revenue":"Revenue (£)"})
-fig.update_traces(line_color="#2673d9", fill="tozeroy", fillcolor="rgba(38,115,217,.10)")
+fig.update_traces(line_color="#d946a6", fill="tozeroy", fillcolor="rgba(217,70,166,.12)")
 st.plotly_chart(fig, use_container_width=True)
 
 left, right = st.columns(2)
@@ -96,11 +96,11 @@ with left:
     st.subheader("Country comparison")
     by_country = filtered.groupby("Country", as_index=False).agg(Revenue=("Revenue", "sum"), Orders=("Invoice", "nunique"))
     by_country = by_country.nlargest(12, "Revenue").sort_values("Revenue")
-    st.plotly_chart(px.bar(by_country, x="Revenue", y="Country", orientation="h", template="plotly_white", color="Revenue", color_continuous_scale="Blues", labels={"Revenue":"Revenue (£)"}), use_container_width=True)
+    st.plotly_chart(px.bar(by_country, x="Revenue", y="Country", orientation="h", template="plotly_white", color="Revenue", color_continuous_scale="Purples", labels={"Revenue":"Revenue (£)"}), use_container_width=True)
 with right:
     st.subheader("Product revenue mix")
     by_product = filtered.groupby("Description", as_index=False)["Revenue"].sum().nlargest(10, "Revenue")
-    st.plotly_chart(px.treemap(by_product, path=["Description"], values="Revenue", color="Revenue", color_continuous_scale="Tealgrn", template="plotly_white"), use_container_width=True)
+    st.plotly_chart(px.treemap(by_product, path=["Description"], values="Revenue", color="Revenue", color_continuous_scale="RdPu", template="plotly_white"), use_container_width=True)
 
 top_country = filtered.groupby("Country")["Revenue"].sum().idxmax()
 top_product = filtered.groupby("Description")["Revenue"].sum().idxmax()
@@ -113,3 +113,4 @@ st.download_button("Download filtered CSV", filtered.to_csv(index=False).encode(
 st.dataframe(filtered.head(500), use_container_width=True, hide_index=True)
 
 st.caption("Data: Chen, D. (2015). Online Retail [Dataset]. UCI Machine Learning Repository. DOI: 10.24432/C5BW33. Values are transaction-line sales (quantity × unit price); cancellations and invalid rows are excluded.")
+
