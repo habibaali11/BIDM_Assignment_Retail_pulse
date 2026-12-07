@@ -7,7 +7,7 @@ import pandas as pd
 ROOT = Path(__file__).parent
 DATA = ROOT / "data"
 SOURCE = DATA / "online_retail.xlsx"
-OUTPUT = DATA / "online_retail_clean.csv"
+OUTPUT = DATA / "online_retail_clean.csv.gz"
 URL = "https://archive.ics.uci.edu/ml/machine-learning-databases/00352/Online%20Retail.xlsx"
 
 DATA.mkdir(exist_ok=True)
@@ -28,5 +28,6 @@ raw["Description"] = raw["Description"].astype(str).str.strip().str.replace(r"\s
 raw["Invoice"] = raw["InvoiceNo"].astype(str)
 raw["CustomerID"] = raw["CustomerID"].astype("int64")
 clean = raw[["Invoice", "StockCode", "Description", "Quantity", "InvoiceDate", "UnitPrice", "CustomerID", "Country"]]
-clean.to_csv(OUTPUT, index=False, date_format="%Y-%m-%d %H:%M:%S")
+clean.to_csv(OUTPUT, index=False, date_format="%Y-%m-%d %H:%M:%S", compression="gzip")
 print(f"Saved {len(clean):,} rows to {OUTPUT}")
+
